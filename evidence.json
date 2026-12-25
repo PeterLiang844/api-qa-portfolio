@@ -1,0 +1,99 @@
+[
+  {
+    "id": "API-01",
+    "case": "Create order",
+    "passed": true,
+    "expected_status": 201,
+    "actual_status": 201,
+    "expected_body": {
+      "id": 1,
+      "quantity": 2
+    },
+    "actual_body": {
+      "id": 1,
+      "quantity": 2
+    }
+  },
+  {
+    "id": "API-02",
+    "case": "Retry returns the existing order",
+    "passed": true,
+    "expected_status": 200,
+    "actual_status": 200,
+    "expected_body": {
+      "id": 1,
+      "quantity": 2
+    },
+    "actual_body": {
+      "id": 1,
+      "quantity": 2
+    }
+  },
+  {
+    "id": "API-03",
+    "case": "Same key with a changed quantity",
+    "passed": true,
+    "expected_status": 409,
+    "actual_status": 409,
+    "expected_body": {
+      "error": "key_reused"
+    },
+    "actual_body": {
+      "error": "key_reused"
+    }
+  },
+  {
+    "id": "API-04",
+    "case": "Quantity below minimum",
+    "passed": true,
+    "expected_status": 422,
+    "actual_status": 422,
+    "expected_body": {
+      "error": "invalid_order"
+    },
+    "actual_body": {
+      "error": "invalid_order"
+    }
+  },
+  {
+    "id": "API-05",
+    "case": "Quantity above maximum",
+    "passed": true,
+    "expected_status": 422,
+    "actual_status": 422,
+    "expected_body": {
+      "error": "invalid_order"
+    },
+    "actual_body": {
+      "error": "invalid_order"
+    }
+  },
+  {
+    "id": "API-06",
+    "case": "Quantity at maximum",
+    "passed": true,
+    "expected_status": 201,
+    "actual_status": 201,
+    "expected_body": {
+      "id": 2,
+      "quantity": 99
+    },
+    "actual_body": {
+      "id": 2,
+      "quantity": 99
+    }
+  },
+  {
+    "id": "API-07",
+    "case": "Missing idempotency key",
+    "passed": true,
+    "expected_status": 422,
+    "actual_status": 422,
+    "expected_body": {
+      "error": "invalid_order"
+    },
+    "actual_body": {
+      "error": "invalid_order"
+    }
+  }
+]

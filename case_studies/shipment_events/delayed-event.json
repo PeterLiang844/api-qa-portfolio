@@ -1,0 +1,6 @@
+[
+  {"event_id": "evt-1", "shipment_id": "SHIP-A", "sequence": 1, "status": "created"},
+  {"event_id": "evt-3", "shipment_id": "SHIP-A", "sequence": 3, "status": "delivered"},
+  {"event_id": "evt-2", "shipment_id": "SHIP-A", "sequence": 2, "status": "in_transit"},
+  {"event_id": "evt-3", "shipment_id": "SHIP-A", "sequence": 3, "status": "delivered"}
+]

@@ -1,0 +1,305 @@
+{
+  "info": {
+    "name": "AIVORA API QA | Order creation regression",
+    "description": "Synthetic loopback API. Run all seven requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8766"
+    }
+  ],
+  "item": [
+    {
+      "name": "API-01 Create order",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"run_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(Number.isInteger(body.id) && body.id > 0).to.equal(true);",
+              "    pm.expect(body).to.deep.equal({id: body.id, quantity: 2});",
+              "    pm.collectionVariables.set(\"first_order_id\", body.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run_id}}-order-1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 2}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    },
+    {
+      "name": "API-02 Retry returns the existing order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(Number.isInteger(body.id) && body.id > 0).to.equal(true);",
+              "    pm.expect(body.id).to.equal(pm.collectionVariables.get(\"first_order_id\"));",
+              "    pm.expect(body).to.deep.equal({id: body.id, quantity: 2});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run_id}}-order-1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 2}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    },
+    {
+      "name": "API-03 Same key with a changed quantity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.deep.equal({\"error\": \"key_reused\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run_id}}-order-1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 3}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    },
+    {
+      "name": "API-04 Quantity below minimum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.deep.equal({\"error\": \"invalid_order\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run_id}}-order-2"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    },
+    {
+      "name": "API-05 Quantity above maximum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.deep.equal({\"error\": \"invalid_order\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run_id}}-order-2"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 100}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    },
+    {
+      "name": "API-06 Quantity at maximum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(Number.isInteger(body.id) && body.id > 0).to.equal(true);",
+              "    pm.expect(body.id).to.not.equal(pm.collectionVariables.get(\"first_order_id\"));",
+              "    pm.expect(body).to.deep.equal({id: body.id, quantity: 99});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{run_id}}-order-2"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 99}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    },
+    {
+      "name": "API-07 Missing idempotency key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Response matches the order contract\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.deep.equal({\"error\": \"invalid_order\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/orders"
+      }
+    }
+  ]
+}
